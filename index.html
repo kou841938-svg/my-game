@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ドキドキ！！森町魅力再発見旅行！</title>
+  <style>
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      text-align: center;
+      background-color: #f0f8ff;
+      background-size: cover;
+      background-position: center;
+      padding: 20px;
+      margin: 0;
+    }
+    #container {
+      background-color: rgba(255, 255, 255, 0.94);
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    }
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 15px;
+    }
+    .panel {
+      background: #fff;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    #scoreboard {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .score-card {
+      padding: 8px 14px;
+      border-radius: 8px;
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      font-size: 14px;
+    }
+    #board {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    .square {
+      width: 105px;
+      height: 110px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      background-color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      font-size: 12px;
+      font-weight: bold;
+      position: relative;
+      cursor: pointer;
+      padding: 5px;
+      box-sizing: border-box;
+      transition: background-color 0.2s;
+    }
+    .square:hover {
+      background-color: #fffacd;
+    }
+    .goal {
+      background-color: #ffb6c1;
+    }
+    .omamori-sq {
+      background-color: #e8f8f5;
+      border-color: #1abc9c;
+    }
+    .branch-sq {
+      background-color: #f4ecf7;
+      border-color: #9b59b6;
+    }
+    .sq-num {
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .sq-text {
+      font-size: 10px;
+      color: #d9534f;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .sq-pt {
+      font-size: 10px;
+      color: #0275d8;
+    }
+    .players-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      position: absolute;
+      bottom: 4px;
+      width: 100%;
+      padding: 0 2px;
+      box-sizing: border-box;
+    }
+    .player-token {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      font-size: 12px;
+      line-height: 18px;
+      text-align: center;
+      color: #fff;
+      font-weight: bold;
+    }
+    button, select {
+      font-size: 15px;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      margin: 4px;
+    }
+    #rollBtn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      font-weight: bold;
+      font-size: 16px;
+      padding: 10px 20px;
+    }
+    #rollBtn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .save-btn {
+      background-color: #2980b9;
+      color: white;
+      border: none;
+    }
+    .clear-btn {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+    }
+    #message {
+      font-size: 17px;
+      margin: 15px;
+      font-weight: bold;
+      color: #333;
+      min-height: 24px;
+    }
+    .rank-info {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 10px;
+      background: #fff9db;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #ffe066;
+      display: inline-block;
+    }
+    /* モーダルウィンドウ */
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+      text-align: left;
+    }
+    .modal-content input, .modal-content select {
+      width: 92%;
+      padding: 6px;
+      margin: 5px 0 12px 0;
+      box-sizing: border-box;
+    }
+    /* 森町マップ */
+    #moriMapSection {
+      margin-top: 25px;
+      background: #fdfefe;
+      border: 2px solid #2e86c1;
+    }
+    .map-svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #d4efdf;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="container">
+    <h1>🎲 ドキドキ！！森町魅力再発見旅行！ 🎲</h1>
+
+    <div class="rank-info">
+      🏆 <strong>ゴール到着ボーナス：</strong> 1位【10枚(pt)】 ／ 2位【7枚(pt)】 ／ 3位【3枚(pt)】
+    </div>
+    
+    <!-- スコアボード -->
+    <div id="scoreboard"></div>
+
+    <!-- 操作パネル -->
+    <div class="panel">
+      <div>
+        <label>プレイヤー人数: </label>
+        <select id="playerCountSelect" onchange="initGame(); saveData();">
+          <option value="2">2人</option>
+          <option value="3">3人</option>
+          <option value="4" selected>4人</option>
+          <option value="5">5人</option>
+          <option value="6">6人</option>
+          <option value="7">7人</option>
+          <option value="8">8人</option>
+        </select>
+
+        <label style="margin-left: 15px;">マスの数: </label>
+        <button onclick="changeBoardSize(-1)">－</button>
+        <span id="totalSquaresLabel" style="font-weight:bold;">15</span>
+        <button onclick="changeBoardSize(1)">＋</button>
+
+        <label style="margin-left: 15px; cursor:pointer;">
+          <input type="checkbox" id="omamoriEnabled" checked onchange="toggleOmamori(); saveData();">
+          🛡️ お守り増減あり
+        </label>
+      </div>
+      <div style="margin-top: 10px;">
+        <button id="rollBtn" onclick="rollDice()">🎲 サイコロを振る</button>
+        <button onclick="resetGame()">🔄 ゲームを最初から</button>
+        <button class="save-btn" onclick="saveData(true)">💾 変更を保存</button>
+        <button class="clear-btn" onclick="clearSavedData()">🗑️ 保存データ初期化</button>
+      </div>
+    </div>
+
+    <!-- 背景設定パネル -->
+    <div class="panel" style="padding: 10px;">
+      <label>🖼️ 背景画像変更: </label>
+      <input type="file" id="bgImageInput" accept="image/*" onchange="changeBackground(event)">
+      <button onclick="resetBackground()">背景リセット</button>
+    </div>
+
+    <div id="message">人数を選んで、サイコロを振ってスタート！</div>
+    
+    <!-- 盤面 -->
+    <div id="board"></div>
+
+    <!-- 北海道森町マップ（すごろくの後ろ） -->
+    <div class="panel" id="moriMapSection">
+      <h2 style="color:#1b4f72; margin-top:0;">🗺️ 北海道 森町（もりまち）魅力マップ</h2>
+      <p style="font-size:13px; color:#555;">渡島半島の中心・噴火湾と駒ヶ岳に抱かれた自然豊かな森町！</p>
+      <svg class="map-svg" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- 海（噴火湾） -->
+        <path d="M 0 0 L 700 0 L 700 130 Q 500 160 350 110 Q 180 70 0 120 Z" fill="#85c1e9"/>
+        <text x="360" y="55" font-size="20" font-weight="bold" fill="#1b4f72">🌊 噴火湾（内浦湾）</text>
+
+        <!-- 森町の陸地イメージ -->
+        <path d="M 0 120 Q 180 70 350 110 Q 500 160 700 130 L 700 340 L 0 340 Z" fill="#abebc6"/>
+
+        <!-- 駒ヶ岳 -->
+        <polygon points="480,290 560,180 640,290" fill="#7f8c8d" stroke="#2c3e50" stroke-width="3"/>
+        <polygon points="538,210 560,180 582,210" fill="#ffffff"/>
+        <text x="560" y="315" font-size="16" font-weight="bold" text-anchor="middle" fill="#2c3e50">⛰️ 北海道駒ヶ岳</text>
+
+        <!-- 主要道路・JR線イメージ -->
+        <path d="M 50 180 Q 250 150 450 200 T 660 220" fill="none" stroke="#e67e22" stroke-width="5" stroke-dasharray="10,5"/>
+
+        <!-- スポット1：道の駅 YOU・遊・もり -->
+        <circle cx="290" cy="145" r="10" fill="#e74c3c" stroke="#fff" stroke-width="2"/>
+        <rect x="200" y="105" width="180" height="28" rx="6" fill="#fff" stroke="#e74c3c" stroke-width="2"/>
+        <text x="290" y="124" font-size="13" font-weight="bold" text-anchor="middle" fill="#c0392b">🏠 道の駅 YOU・遊・もり</text>
+
+        <!-- スポット2：オニウシ公園 -->
+        <circle cx="220" cy="200" r="10" fill="#e84393" stroke="#fff" stroke-width="2"/>
+        <rect x="145" y="215" width="150" height="28" rx="6" fill="#fff" stroke="#e84393" stroke-width="2"/>
+        <text x="220" y="234" font-size="13" font-weight="bold" text-anchor="middle" fill="#ad1457">🌸 オニウシ公園（桜）</text>
+
+        <!-- スポット3：JR森駅（いかめし） -->
+        <circle cx="380" cy="175" r="10" fill="#2980b9" stroke="#fff" stroke-width="2"/>
+        <rect x="315" y="190" width="145" height="28" rx="6" fill="#fff" stroke="#2980b9" stroke-width="2"/>
+        <text x="387" y="209" font-size="13" font-weight="bold" text-anchor="middle" fill="#1b4f72">🚉 森駅（名物いかめし）</text>
+
+        <!-- スポット4：濁川温泉 -->
+        <circle cx="110" cy="260" r="10" fill="#d35400" stroke="#fff" stroke-width="2"/>
+        <rect x="45" y="275" width="130" height="28" rx="6" fill="#fff" stroke="#d35400" stroke-width="2"/>
+        <text x="110" y="294" font-size="13" font-weight="bold" text-anchor="middle" fill="#a04000">♨️ 濁川温泉郷</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- マス編集モーダル -->
+  <div id="modal">
+    <div class="modal-content">
+      <h3 id="modalTitle" style="margin-top:0;">マス編集</h3>
+      <label>マスの種類:</label>
+      <select id="modalType" onchange="toggleBranchInput()">
+        <option value="normal">通常イベントマス</option>
+        <option value="omamori">🛡️ お守り購入マス（50pt）</option>
+        <option value="branch">🔀 分岐マス（ルート選択）</option>
+      </select>
+
+      <div id="branchTargetDiv" style="display:none;">
+        <label>分岐先のマス番号:</label>
+        <input type="number" id="modalBranchTarget" min="1" value="10">
+      </div>
+
+      <label>イベント文章:</label>
+      <input type="text" id="modalText" placeholder="例: 森町の美味しい特産品をゲット！">
+      <label>進む / 戻る マス数:</label>
+      <input type="number" id="modalMove" value="0">
+      <label>ポイント増減:</label>
+      <input type="number" id="modalPoint" value="0">
+      <div style="text-align: right; margin-top: 10px;">
+        <button onclick="closeModal()">キャンセル</button>
+        <button onclick="saveSquare()" style="background:#4CAF50; color:white; border:none;">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "morimachi_sugoroku_save_v1";
+    const rankRewards = [10, 7, 3]; // 1位:10枚, 2位:7枚, 3位:3枚
+
+    let totalSquares = 15;
+    let playerCount = 4;
+    let currentPlayer = 0;
+    let isGameOver = false;
+    let omamoriEnabled = true;
+    let goalOrder = []; // ゴールした順番にプレイヤー番号を格納
+
+    const playerColors = [
+      "#e74c3c", "#3498db", "#2ecc71", "#f39c12",
+      "#9b59b6", "#e84393", "#00cec9", "#795548"
+    ];
+    const playerNames = [
+      "赤くん", "青くん", "緑くん", "黄くん",
+      "紫くん", "ピンクくん", "水色くん", "茶色くん"
+    ];
+    let players = [];
+    let squareData = {};
+
+    // 保存データの読み込み
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          if (data.totalSquares) totalSquares = data.totalSquares;
+          if (data.playerCount) playerCount = data.playerCount;
+          if (typeof data.omamoriEnabled === "boolean") omamoriEnabled = data.omamoriEnabled;
+          if (data.squareData) squareData = data.squareData;
+
+          document.getElementById("totalSquaresLabel").innerText = totalSquares;
+          document.getElementById("playerCountSelect").value = playerCount;
+          document.getElementById("omamoriEnabled").checked = omamoriEnabled;
+        } catch (e) {
+          console.error("保存データの読み込みに失敗しました", e);
+        }
+      }
+    }
+
+    // データの保存
+    function saveData(showAlert = false) {
+      const data = {
+        totalSquares,
+        playerCount,
+        omamoriEnabled,
+        squareData
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (showAlert) {
+        alert("マスの編集や設定を保存しました！");
+      }
+    }
+
+    // 保存データの初期化
+    function clearSavedData() {
+      if (confirm("保存されているマス編集や設定をすべてリセットしますか？")) {
+        localStorage.removeItem(STORAGE_KEY);
+        totalSquares = 15;
+        playerCount = 4;
+        omamoriEnabled = true;
+        squareData = {};
+        document.getElementById("totalSquaresLabel").innerText = totalSquares;
+        document.getElementById("playerCountSelect").value = playerCount;
+        document.getElementById("omamoriEnabled").checked = true;
+        initGame();
+        alert("保存データを初期化しました。");
+      }
+    }
+
+    function toggleOmamori() {
+      omamoriEnabled = document.getElementById("omamoriEnabled").checked;
+      renderScoreboard();
+    }
+
+    function initGame() {
+      playerCount = parseInt(document.getElementById("playerCountSelect").value);
+      omamoriEnabled = document.getElementById("omamoriEnabled").checked;
+      players = [];
+      goalOrder = [];
+      for (let i = 0; i < playerCount; i++) {
+        players.push({
+          pos: 0,
+          points: 100,
+          omamori: 0,
+          name: playerNames[i],
+          finished: false,
+          rank: null
+        });
+      }
+      currentPlayer = 0;
+      isGameOver = false;
+      document.getElementById("rollBtn").disabled = false;
+      renderScoreboard();
+      renderBoard();
+      document.getElementById("message").innerText = `${players[currentPlayer].name} の番です。「サイコロを振る」を押してください。`;
+    }
+
+    function changeBoardSize(diff) {
+      totalSquares += diff;
+      if (totalSquares < 5) totalSquares = 5;
+      if (totalSquares > 40) totalSquares = 40;
+      document.getElementById("totalSquaresLabel").innerText = totalSquares;
+      players.forEach(p => { if (p.pos >= totalSquares) p.pos = totalSquares - 1; });
+      renderBoard();
+      saveData();
+    }
+
+    function renderScoreboard() {
+      const sb = document.getElementById("scoreboard");
+      sb.innerHTML = "";
+      players.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "score-card";
+        card.style.backgroundColor = playerColors[idx];
+        let rankBadge = p.rank ? ` 🏅${p.rank}位` : "";
+        let omamoriText = omamoriEnabled ? ` (🛡️×${p.omamori})` : "";
+        card.innerHTML = `${p.name}: ${p.points}pt${omamoriText}${rankBadge}`;
+        if (!isGameOver && idx === currentPlayer) card.style.border = "3px solid #222";
+        sb.appendChild(card);
+      });
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+
+      for (let i = 0; i < totalSquares; i++) {
+        const sq = document.createElement("div");
+        sq.className = "square";
+        if (i === totalSquares - 1) sq.classList.add("goal");
+        if (squareData[i]?.type === "omamori") sq.classList.add("omamori-sq");
+        if (squareData[i]?.type === "branch") sq.classList.add("branch-sq");
+
+        sq.onclick = () => openModal(i);
+
+        let html = `<div class="sq-num">${i === 0 ? 'スタート' : (i === totalSquares - 1 ? 'ゴール' : i)}</div>`;
+        
+        if (squareData[i]) {
+          if (squareData[i].type === "omamori") {
+            html += `<div class="sq-text" style="color:#16a085;">🛡️お守り屋</div>`;
+          } else if (squareData[i].type === "branch") {
+            html += `<div class="sq-text" style="color:#8e44ad;">🔀分岐→${squareData[i].branchTarget}</div>`;
+          } else {
+            if (squareData[i].text) html += `<div class="sq-text">${squareData[i].text}</div>`;
+            if (squareData[i].point) html += `<div class="sq-pt">${squareData[i].point > 0 ? '+' + squareData[i].point : squareData[i].point}pt</div>`;
+          }
+        }
+
+        sq.innerHTML = html;
+
+        const pContainer = document.createElement("div");
+        pContainer.className = "players-container";
+        players.forEach((p, pIdx) => {
+          if (p.pos === i) {
+            const token = document.createElement("div");
+            token.className = "player-token";
+            token.style.backgroundColor = playerColors[pIdx];
+            token.innerText = pIdx + 1;
+            pContainer.appendChild(token);
+          }
+        });
+        sq.appendChild(pContainer);
+        board.appendChild(sq);
+      }
+    }
+
+    let editingSquare = null;
+    function toggleBranchInput() {
+      const type = document.getElementById("modalType").value;
+      document.getElementById("branchTargetDiv").style.display = (type === "branch") ? "block" : "none";
+    }
+
+    function openModal(index) {
+      if (index === 0 || index === totalSquares - 1) return;
+      editingSquare = index;
+      document.getElementById("modalTitle").innerText = `${index}番マスの編集`;
+      document.getElementById("modalType").value = squareData[index]?.type || "normal";
+      document.getElementById("modalBranchTarget").value = squareData[index]?.branchTarget || Math.min(index + 3, totalSquares - 1);
+      document.getElementById("modalText").value = squareData[index]?.text || "";
+      document.getElementById("modalMove").value = squareData[index]?.move || 0;
+      document.getElementById("modalPoint").value = squareData[index]?.point || 0;
+      toggleBranchInput();
+      document.getElementById("modal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+
+    function saveSquare() {
+      if (editingSquare !== null) {
+        let target = parseInt(document.getElementById("modalBranchTarget").value) || 1;
+        if (target < 0) target = 0;
+        if (target >= totalSquares) target = totalSquares - 1;
+
+        squareData[editingSquare] = {
+          type: document.getElementById("modalType").value,
+          branchTarget: target,
+          text: document.getElementById("modalText").value,
+          move: parseInt(document.getElementById("modalMove").value) || 0,
+          point: parseInt(document.getElementById("modalPoint").value) || 0
+        };
+        renderBoard();
+        saveData();
+      }
+      closeModal();
+    }
+
+    // ゴール処理と到着順ポイント付与
+    function handleGoal(p, pIdx) {
+      p.pos = totalSquares - 1;
+      p.finished = true;
+      goalOrder.push(pIdx);
+      const rank = goalOrder.length;
+      p.rank = rank;
+
+      const bonus = rankRewards[rank - 1] || 0;
+      p.points += bonus;
+
+      let goalMsg = `🎉 ${p.name} が【${rank}位】でゴール！`;
+      if (bonus > 0) {
+        goalMsg += `（到着ボーナス +${bonus}pt！）`;
+      }
+      return goalMsg;
+    }
+
+    function rollDice() {
+      if (isGameOver) return;
+
+      const dice = Math.floor(Math.random() * 6) + 1;
+      let p = players[currentPlayer];
+      p.pos += dice;
+      let msg = `${p.name}の番：サイコロは「${dice}」！ `;
+
+      if (p.pos >= totalSquares - 1) {
+        msg += handleGoal(p, currentPlayer);
+      } else if (squareData[p.pos]) {
+        const ev = squareData[p.pos];
+
+        if (ev.type === "omamori") {
+          if (!omamoriEnabled) {
+            msg += `【お守り屋】※現在お守り機能はOFFです。 `;
+          } else {
+            msg += `【お守り屋に到着！】 `;
+            if (p.points >= 50) {
+              if (confirm(`${p.name}さん：50ptでお守り（ピンチ回避アイテム）を購入しますか？`)) {
+                p.points -= 50;
+                p.omamori += 1;
+                msg += `🛡️ お守りを購入しました！(-50pt) `;
+              } else {
+                msg += `今回は購入しませんでした。 `;
+              }
+            } else {
+              msg += `ポイントが足りず買えませんでした… `;
+            }
+          }
+        } else if (ev.type === "branch") {
+          msg += `【分岐マスに到着！】 `;
+          if (confirm(`${p.name}さん：分岐ルート（${ev.branchTarget}番マスへ移動）に進みますか？\n（「キャンセル」を押すとそのままのルートに残ります）`)) {
+            p.pos = ev.branchTarget;
+            msg += `🔀 ${ev.branchTarget}番マスへ移動しました！ `;
+            if (p.pos >= totalSquares - 1) {
+              msg += handleGoal(p, currentPlayer);
+            }
+          } else {
+            msg += `通常のルートを選びました。 `;
+          }
+        } else {
+          if (ev.text) msg += `【${ev.text}】 `;
+
+          const isBadEvent = (ev.point < 0 || ev.move < 0);
+          let avoided = false;
+
+          if (omamoriEnabled && isBadEvent && p.omamori > 0) {
+            if (confirm(`ピンチ！悪いイベントが発生しました（${ev.text || 'マイナス効果'}）。\nお守りを使って回避しますか？（残りお守り: ${p.omamori}個）`)) {
+              p.omamori -= 1;
+              avoided = true;
+              msg += `🛡️ お守りを使ってピンチを回避しました！ `;
+            }
+          }
+
+          if (!avoided) {
+            if (ev.point) {
+              p.points += ev.point;
+              msg += `(${ev.point > 0 ? '+' + ev.point : ev.point}pt) `;
+            }
+            if (ev.move) {
+              p.pos += ev.move;
+              if (p.pos < 0) p.pos = 0;
+              if (p.pos >= totalSquares - 1) {
+                msg += `→ 移動して` + handleGoal(p, currentPlayer);
+              }
+            }
+          }
+        }
+      }
+
+      // 全員ゴールしたか確認
+      if (goalOrder.length >= playerCount) {
+        isGameOver = true;
+        document.getElementById("rollBtn").disabled = true;
+        msg += ` 🎊 全員ゴールしました！ゲーム終了です！`;
+      } else {
+        // まだゴールしていない次のプレイヤーを探す
+        let nextIdx = (currentPlayer + 1) % playerCount;
+        while (players[nextIdx].finished) {
+          nextIdx = (nextIdx + 1) % playerCount;
+        }
+        currentPlayer = nextIdx;
+        msg += ` 次は ${players[currentPlayer].name} の番です。`;
+      }
+
+      renderScoreboard();
+      renderBoard();
+      document.getElementById("message").innerText = msg;
+    }
+
+    function resetGame() {
+      initGame();
+    }
+
+    function changeBackground(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.body.style.backgroundImage = `url(${e.target.result})`;
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function resetBackground() {
+      document.body.style.backgroundImage = "none";
+      document.getElementById("bgImageInput").value = "";
+    }
+
+    // 起動時に保存データを読み込んで開始
+    loadData();
+    initGame();
+  </script>
+</body>
+</html>
